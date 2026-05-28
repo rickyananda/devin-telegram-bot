@@ -1,0 +1,32 @@
+app = "devin-telegram-bot"
+primary_region = "sin"
+
+[build]
+
+[mounts]
+  source = "bot_data"
+  destination = "/app/data"
+
+[env]
+  NODE_ENV = "production"
+  DB_PATH = "/app/data/bot.db"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256
+
+[deploy]
+  strategy = "immediate"
+
+[processes]
+  app = "node dist/index.js"
+
+# This bot uses long-polling (no HTTP server), so we don't expose ports.
+# Make sure auto-stop is disabled so the bot stays online to receive messages.
+[http_service]
+  internal_port = 0
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+  processes = ["app"]
